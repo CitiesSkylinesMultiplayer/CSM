@@ -37,15 +37,31 @@ namespace CSM.Commands.Data.Internal
         ///     Contains the Expansion DLC bit mask of the server for comparison,
         ///     when DLCs of the client and server don't match.
         /// </summary>
-        [ProtoMember(4)]
+        [ProtoIgnore]
         public SteamHelper.ExpansionBitMask ExpansionBitMask { get; set; }
+
+        // Serialize the full mask as an integer, not through the enum serializer.
+        [ProtoMember(4)]
+        public ulong ExpansionBitMaskWire
+        {
+            get { return unchecked((ulong)ExpansionBitMask); }
+            set { ExpansionBitMask = unchecked((SteamHelper.ExpansionBitMask)value); }
+        }
 
         /// <summary>
         ///     Contains the Modder Pack DLC bit mask of the server for comparison,
         ///     when DLCs of the client and server don't match.
         /// </summary>
-        [ProtoMember(5)]
+        [ProtoIgnore]
         public SteamHelper.ModderPackBitMask ModderPackBitMask { get; set; }
+
+        // Serialize the full mask as an integer, not through the enum serializer.
+        [ProtoMember(5)]
+        public ulong ModderPackBitMaskWire
+        {
+            get { return unchecked((ulong)ModderPackBitMask); }
+            set { ModderPackBitMask = unchecked((SteamHelper.ModderPackBitMask)value); }
+        }
 
         /// <summary>
         ///     Contains the list of loaded mod connections for comparison,
