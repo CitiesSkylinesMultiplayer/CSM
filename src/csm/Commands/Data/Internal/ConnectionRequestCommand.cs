@@ -52,14 +52,30 @@ namespace CSM.Commands.Data.Internal
         /// <summary>
         ///     BitMask containing the installed expansions of the client
         /// </summary>
-        [ProtoMember(6)]
+        [ProtoIgnore]
         public SteamHelper.ExpansionBitMask ExpansionBitMask { get; set; }
+
+        // Serialize the full mask as an integer, not through the enum serializer.
+        [ProtoMember(6)]
+        public ulong ExpansionBitMaskWire
+        {
+            get { return unchecked((ulong)ExpansionBitMask); }
+            set { ExpansionBitMask = unchecked((SteamHelper.ExpansionBitMask)value); }
+        }
 
         /// <summary>
         ///     BitMask containing the installed modder packs of the client
         /// </summary>
-        [ProtoMember(7)]
+        [ProtoIgnore]
         public SteamHelper.ModderPackBitMask ModderPackBitMask { get; set; }
+
+        // Serialize the full mask as an integer, not through the enum serializer.
+        [ProtoMember(7)]
+        public ulong ModderPackBitMaskWire
+        {
+            get { return unchecked((ulong)ModderPackBitMask); }
+            set { ModderPackBitMask = unchecked((SteamHelper.ModderPackBitMask)value); }
+        }
         
         /// <summary>
         ///     A list of mods with multiplayer support that were loaded.
