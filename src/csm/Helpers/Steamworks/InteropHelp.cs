@@ -10,6 +10,8 @@
 
 #if !DISABLESTEAMWORKS
 
+using System;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace CSM.Helpers.Steamworks {
@@ -29,6 +31,31 @@ namespace CSM.Helpers.Steamworks {
 			outArrayBuffer = new byte[outArrayBufferSize];
 			int length = Encoding.UTF8.GetBytes(str, 0, str.Length, outArrayBuffer, 0);
 			outArrayBuffer[length] = 0;
+		}
+		
+		public class UTF8StringHandle : Microsoft.Win32.SafeHandles.SafeHandleZeroOrMinusOneIsInvalid {
+			public UTF8StringHandle(string str)
+				: base(true) {
+				if (str == null) {
+					SetHandle(IntPtr.Zero);
+					return;
+				}
+
+				// +1 for '\0'
+				byte[] strbuf = new byte[Encoding.UTF8.GetByteCount(str) + 1];
+				Encoding.UTF8.GetBytes(str, 0, str.Length, strbuf, 0);
+				IntPtr buffer = Marshal.AllocHGlobal(strbuf.Length);
+				Marshal.Copy(strbuf, 0, buffer, strbuf.Length);
+
+				SetHandle(buffer);
+			}
+
+			protected override bool ReleaseHandle() {
+				if (!IsInvalid) {
+					Marshal.FreeHGlobal(handle);
+				}
+				return true;
+			}
 		}
 	}
 }

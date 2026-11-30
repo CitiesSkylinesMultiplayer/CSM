@@ -4,7 +4,7 @@
 
 #define STEAMWORKS_LIN_OSX
 
-#if !(UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX || UNITY_STANDALONE_OSX || STEAMWORKS_WIN || STEAMWORKS_LIN_OSX)
+#if !(UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX || UNITY_STANDALONE_OSX || UNITY_ANDROID || STEAMWORKS_WIN || STEAMWORKS_LIN_OSX)
 	#define DISABLESTEAMWORKS
 #endif
 
@@ -13,15 +13,15 @@
 using Flags = System.FlagsAttribute;
 
 namespace CSM.Helpers.Steamworks {
-	//-----------------------------------------------------------------------------
-	// Purpose: possible results when registering an activation code
-	//-----------------------------------------------------------------------------
-	public enum ERegisterActivationCodeResult : int {
-		k_ERegisterActivationCodeResultOK = 0,
-		k_ERegisterActivationCodeResultFail = 1,
-		k_ERegisterActivationCodeResultAlreadyRegistered = 2,
-		k_ERegisterActivationCodeResultTimeout = 3,
-		k_ERegisterActivationCodeAlreadyOwned = 4,
+	// Games can specify what settings the user has selected or has been selected by default based
+	// on the user's machine.
+	public enum EGamePerformanceSetting : int {
+		k_EGamePerformanceSetting_NotSet	= 0,
+		k_EGamePerformanceSetting_Low		= 1,
+		k_EGamePerformanceSetting_Medium	= 2,
+		k_EGamePerformanceSetting_High		= 3,
+		k_EGamePerformanceSetting_Ultra		= 4,
+		k_EGamePerformanceSetting_Custom	= 5,
 	}
 
 	//-----------------------------------------------------------------------------
@@ -76,20 +76,6 @@ namespace CSM.Helpers.Steamworks {
 		// k_EFriendFlagSuggested		= 0x800,	// not used
 		k_EFriendFlagChatMember		= 0x1000,
 		k_EFriendFlagAll			= 0xFFFF,
-	}
-
-	//-----------------------------------------------------------------------------
-	// Purpose: user restriction flags
-	//-----------------------------------------------------------------------------
-	public enum EUserRestriction : int {
-		k_nUserRestrictionNone		= 0,	// no known chat/content restriction
-		k_nUserRestrictionUnknown	= 1,	// we don't know yet (user offline)
-		k_nUserRestrictionAnyChat	= 2,	// user is not allowed to (or can't) send/recv any chat
-		k_nUserRestrictionVoiceChat	= 4,	// user is not allowed to (or can't) send/recv voice chat
-		k_nUserRestrictionGroupChat	= 8,	// user is not allowed to (or can't) send/recv group chat
-		k_nUserRestrictionRating	= 16,	// user is too young according to rating in current region
-		k_nUserRestrictionGameInvites	= 32,	// user cannot send or recv game invites (e.g. mobile)
-		k_nUserRestrictionTrading	= 64,	// user cannot participate in trading (console, mobile)
 	}
 
 	// These values are passed as parameters to the store
@@ -173,50 +159,52 @@ namespace CSM.Helpers.Steamworks {
 		eHTMLMouseButton_Middle = 2,
 	}
 
-	public enum EMouseCursor : int {
-		dc_user = 0,
-		dc_none,
-		dc_arrow,
-		dc_ibeam,
-		dc_hourglass,
-		dc_waitarrow,
-		dc_crosshair,
-		dc_up,
-		dc_sizenw,
-		dc_sizese,
-		dc_sizene,
-		dc_sizesw,
-		dc_sizew,
-		dc_sizee,
-		dc_sizen,
-		dc_sizes,
-		dc_sizewe,
-		dc_sizens,
-		dc_sizeall,
-		dc_no,
-		dc_hand,
-		dc_blank, // don't show any custom cursor, just use your default
-		dc_middle_pan,
-		dc_north_pan,
-		dc_north_east_pan,
-		dc_east_pan,
-		dc_south_east_pan,
-		dc_south_pan,
-		dc_south_west_pan,
-		dc_west_pan,
-		dc_north_west_pan,
-		dc_alias,
-		dc_cell,
-		dc_colresize,
-		dc_copycur,
-		dc_verticaltext,
-		dc_rowresize,
-		dc_zoomin,
-		dc_zoomout,
-		dc_help,
-		dc_custom,
+	public enum EHTMLMouseCursor : int {
+		k_EHTMLMouseCursor_User = 0,
+		k_EHTMLMouseCursor_None,
+		k_EHTMLMouseCursor_Arrow,
+		k_EHTMLMouseCursor_IBeam,
+		k_EHTMLMouseCursor_Hourglass,
+		k_EHTMLMouseCursor_WaitArrow,
+		k_EHTMLMouseCursor_Crosshair,
+		k_EHTMLMouseCursor_Up,
+		k_EHTMLMouseCursor_SizeNW,
+		k_EHTMLMouseCursor_SizeSE,
+		k_EHTMLMouseCursor_SizeNE,
+		k_EHTMLMouseCursor_SizeSW,
+		k_EHTMLMouseCursor_SizeW,
+		k_EHTMLMouseCursor_SizeE,
+		k_EHTMLMouseCursor_SizeN,
+		k_EHTMLMouseCursor_SizeS,
+		k_EHTMLMouseCursor_SizeWE,
+		k_EHTMLMouseCursor_SizeNS,
+		k_EHTMLMouseCursor_SizeAll,
+		k_EHTMLMouseCursor_No,
+		k_EHTMLMouseCursor_Hand,
+		k_EHTMLMouseCursor_Blank, // don't show any custom cursor, just use your default
+		k_EHTMLMouseCursor_MiddlePan,
+		k_EHTMLMouseCursor_NorthPan,
+		k_EHTMLMouseCursor_NorthEastPan,
+		k_EHTMLMouseCursor_EastPan,
+		k_EHTMLMouseCursor_SouthEastPan,
+		k_EHTMLMouseCursor_SouthPan,
+		k_EHTMLMouseCursor_SouthWestPan,
+		k_EHTMLMouseCursor_WestPan,
+		k_EHTMLMouseCursor_NorthWestPan,
+		k_EHTMLMouseCursor_Alias,
+		k_EHTMLMouseCursor_Cell,
+		k_EHTMLMouseCursor_ColResize,
+		k_EHTMLMouseCursor_CopyCur,
+		k_EHTMLMouseCursor_VerticalText,
+		k_EHTMLMouseCursor_RowResize,
+		k_EHTMLMouseCursor_ZoomIn,
+		k_EHTMLMouseCursor_ZoomOut,
+		k_EHTMLMouseCursor_Help,
+		k_EHTMLMouseCursor_Custom,
+		k_EHTMLMouseCursor_SizeNWSE,
+		k_EHTMLMouseCursor_SizeNESW,
 
-		dc_last, // custom cursors start from this value and up
+		k_EHTMLMouseCursor_last, // custom cursors start from this value and up
 	}
 
 	[Flags]
@@ -513,10 +501,10 @@ namespace CSM.Helpers.Steamworks {
 		k_EInputActionOrigin_Switch_LeftGrip_Upper, // Left JoyCon SL Button
 		k_EInputActionOrigin_Switch_RightGrip_Lower,  // Right JoyCon SL Button
 		k_EInputActionOrigin_Switch_RightGrip_Upper,  // Right JoyCon SR Button
-		k_EInputActionOrigin_Switch_Reserved11,
-		k_EInputActionOrigin_Switch_Reserved12,
-		k_EInputActionOrigin_Switch_Reserved13,
-		k_EInputActionOrigin_Switch_Reserved14,
+		k_EInputActionOrigin_Switch_JoyConButton_N, // With a Horizontal JoyCon this will be Y or what would be Dpad Right when vertical
+		k_EInputActionOrigin_Switch_JoyConButton_E, // X
+		k_EInputActionOrigin_Switch_JoyConButton_S, // A
+		k_EInputActionOrigin_Switch_JoyConButton_W, // B
 		k_EInputActionOrigin_Switch_Reserved15,
 		k_EInputActionOrigin_Switch_Reserved16,
 		k_EInputActionOrigin_Switch_Reserved17,
@@ -580,10 +568,10 @@ namespace CSM.Helpers.Steamworks {
 		k_EInputActionOrigin_PS5_Gyro_Yaw,
 		k_EInputActionOrigin_PS5_Gyro_Roll,
 		k_EInputActionOrigin_PS5_DPad_Move,
-		k_EInputActionOrigin_PS5_Reserved1,
-		k_EInputActionOrigin_PS5_Reserved2,
-		k_EInputActionOrigin_PS5_Reserved3,
-		k_EInputActionOrigin_PS5_Reserved4,
+		k_EInputActionOrigin_PS5_LeftGrip,
+		k_EInputActionOrigin_PS5_RightGrip,
+		k_EInputActionOrigin_PS5_LeftFn,
+		k_EInputActionOrigin_PS5_RightFn,
 		k_EInputActionOrigin_PS5_Reserved5,
 		k_EInputActionOrigin_PS5_Reserved6,
 		k_EInputActionOrigin_PS5_Reserved7,
@@ -676,6 +664,302 @@ namespace CSM.Helpers.Steamworks {
 		k_EInputActionOrigin_SteamDeck_Reserved19,
 		k_EInputActionOrigin_SteamDeck_Reserved20,
 
+		k_EInputActionOrigin_Horipad_M1,
+		k_EInputActionOrigin_Horipad_M2,
+		k_EInputActionOrigin_Horipad_L4,
+		k_EInputActionOrigin_Horipad_R4,
+
+		k_EInputActionOrigin_LenovoLegionGo_A,
+		k_EInputActionOrigin_LenovoLegionGo_B,
+		k_EInputActionOrigin_LenovoLegionGo_X,
+		k_EInputActionOrigin_LenovoLegionGo_Y,
+		k_EInputActionOrigin_LenovoLegionGo_LB,
+		k_EInputActionOrigin_LenovoLegionGo_RB,
+		k_EInputActionOrigin_LenovoLegionGo_Menu,
+		k_EInputActionOrigin_LenovoLegionGo_View,
+		k_EInputActionOrigin_LenovoLegionGo_LeftPad_Touch, // Left pad is only present on the original Legion Go
+		k_EInputActionOrigin_LenovoLegionGo_LeftPad_Swipe,
+		k_EInputActionOrigin_LenovoLegionGo_LeftPad_Click,
+		k_EInputActionOrigin_LenovoLegionGo_LeftPad_DPadNorth,
+		k_EInputActionOrigin_LenovoLegionGo_LeftPad_DPadSouth,
+		k_EInputActionOrigin_LenovoLegionGo_LeftPad_DPadWest,
+		k_EInputActionOrigin_LenovoLegionGo_LeftPad_DPadEast,
+		k_EInputActionOrigin_LenovoLegionGo_RightPad_Touch,
+		k_EInputActionOrigin_LenovoLegionGo_RightPad_Swipe,
+		k_EInputActionOrigin_LenovoLegionGo_RightPad_Click,
+		k_EInputActionOrigin_LenovoLegionGo_RightPad_DPadNorth,
+		k_EInputActionOrigin_LenovoLegionGo_RightPad_DPadSouth,
+		k_EInputActionOrigin_LenovoLegionGo_RightPad_DPadWest,
+		k_EInputActionOrigin_LenovoLegionGo_RightPad_DPadEast,
+		k_EInputActionOrigin_LenovoLegionGo_LT_SoftPull,
+		k_EInputActionOrigin_LenovoLegionGo_LT,
+		k_EInputActionOrigin_LenovoLegionGo_RT_SoftPull,
+		k_EInputActionOrigin_LenovoLegionGo_RT,
+		k_EInputActionOrigin_LenovoLegionGo_LeftStick_Move,
+		k_EInputActionOrigin_LenovoLegionGo_LS,
+		k_EInputActionOrigin_LenovoLegionGo_LeftStick_DPadNorth,
+		k_EInputActionOrigin_LenovoLegionGo_LeftStick_DPadSouth,
+		k_EInputActionOrigin_LenovoLegionGo_LeftStick_DPadWest,
+		k_EInputActionOrigin_LenovoLegionGo_LeftStick_DPadEast,
+		k_EInputActionOrigin_LenovoLegionGo_RightStick_Move,
+		k_EInputActionOrigin_LenovoLegionGo_RS,
+		k_EInputActionOrigin_LenovoLegionGo_RightStick_DPadNorth,
+		k_EInputActionOrigin_LenovoLegionGo_RightStick_DPadSouth,
+		k_EInputActionOrigin_LenovoLegionGo_RightStick_DPadWest,
+		k_EInputActionOrigin_LenovoLegionGo_RightStick_DPadEast,
+		k_EInputActionOrigin_LenovoLegionGo_Y1,
+		k_EInputActionOrigin_LenovoLegionGo_Y2,
+		k_EInputActionOrigin_LenovoLegionGo_DPad_Move,
+		k_EInputActionOrigin_LenovoLegionGo_DPad_North,
+		k_EInputActionOrigin_LenovoLegionGo_DPad_South,
+		k_EInputActionOrigin_LenovoLegionGo_DPad_West,
+		k_EInputActionOrigin_LenovoLegionGo_DPad_East,
+		k_EInputActionOrigin_LenovoLegionGo_Gyro_Move,
+		k_EInputActionOrigin_LenovoLegionGo_Gyro_Pitch,
+		k_EInputActionOrigin_LenovoLegionGo_Gyro_Yaw,
+		k_EInputActionOrigin_LenovoLegionGo_Gyro_Roll,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved1,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved2,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved3,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved4,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved5,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved6,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved7,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved8,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved9,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved10,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved11,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved12,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved13,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved14,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved15,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved16,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved17,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved18,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved19,
+		k_EInputActionOrigin_LenovoLegionGo_Reserved20,
+
+		k_EInputActionOrigin_Generic_L4,
+		k_EInputActionOrigin_Generic_R4,
+		k_EInputActionOrigin_Generic_L5,
+		k_EInputActionOrigin_Generic_R5,
+		k_EInputActionOrigin_Generic_PL,
+		k_EInputActionOrigin_Generic_PR,
+		k_EInputActionOrigin_Generic_C,
+		k_EInputActionOrigin_Generic_Z,
+		k_EInputActionOrigin_Generic_MISC1,
+		k_EInputActionOrigin_Generic_MISC2,
+		k_EInputActionOrigin_Generic_MISC3,
+		k_EInputActionOrigin_Generic_MISC4,
+		k_EInputActionOrigin_Generic_MISC5,
+		k_EInputActionOrigin_Generic_MISC6,
+		k_EInputActionOrigin_Generic_MISC7,
+		k_EInputActionOrigin_Generic_MISC8,
+
+		// Added in SDK 1.65
+		k_EInputActionOrigin_Switch2_A,
+		k_EInputActionOrigin_Switch2_B,
+		k_EInputActionOrigin_Switch2_X,
+		k_EInputActionOrigin_Switch2_Y,
+		k_EInputActionOrigin_Switch2_LeftBumper,
+		k_EInputActionOrigin_Switch2_RightBumper,
+		k_EInputActionOrigin_Switch2_Plus,	//Start
+		k_EInputActionOrigin_Switch2_Minus,	//Back
+		k_EInputActionOrigin_Switch2_Capture,
+		k_EInputActionOrigin_Switch2_LeftTrigger_Pull,
+		k_EInputActionOrigin_Switch2_LeftTrigger_Click,
+		k_EInputActionOrigin_Switch2_RightTrigger_Pull,
+		k_EInputActionOrigin_Switch2_RightTrigger_Click,
+		k_EInputActionOrigin_Switch2_LeftStick_Move,
+		k_EInputActionOrigin_Switch2_LeftStick_Click,
+		k_EInputActionOrigin_Switch2_LeftStick_DPadNorth,
+		k_EInputActionOrigin_Switch2_LeftStick_DPadSouth,
+		k_EInputActionOrigin_Switch2_LeftStick_DPadWest,
+		k_EInputActionOrigin_Switch2_LeftStick_DPadEast,
+		k_EInputActionOrigin_Switch2_RightStick_Move,
+		k_EInputActionOrigin_Switch2_RightStick_Click,
+		k_EInputActionOrigin_Switch2_RightStick_DPadNorth,
+		k_EInputActionOrigin_Switch2_RightStick_DPadSouth,
+		k_EInputActionOrigin_Switch2_RightStick_DPadWest,
+		k_EInputActionOrigin_Switch2_RightStick_DPadEast,
+		k_EInputActionOrigin_Switch2_DPad_Move,
+		k_EInputActionOrigin_Switch2_DPad_North,
+		k_EInputActionOrigin_Switch2_DPad_South,
+		k_EInputActionOrigin_Switch2_DPad_West,
+		k_EInputActionOrigin_Switch2_DPad_East,
+		k_EInputActionOrigin_Switch2_ProGyro_Move,
+		k_EInputActionOrigin_Switch2_ProGyro_Pitch,
+		k_EInputActionOrigin_Switch2_ProGyro_Yaw,
+		k_EInputActionOrigin_Switch2_ProGyro_Roll,
+		k_EInputActionOrigin_Switch2_GL,
+		k_EInputActionOrigin_Switch2_GR,
+		k_EInputActionOrigin_Switch2_C,
+		k_EInputActionOrigin_Switch2_Reserved1,
+		k_EInputActionOrigin_Switch2_Reserved2,
+		k_EInputActionOrigin_Switch2_Reserved3,
+		k_EInputActionOrigin_Switch2_Reserved4,
+		k_EInputActionOrigin_Switch2_Reserved5,
+		k_EInputActionOrigin_Switch2_Reserved6,
+		k_EInputActionOrigin_Switch2_Reserved7,
+		k_EInputActionOrigin_Switch2_Reserved8,
+		k_EInputActionOrigin_Switch2_Reserved9,
+		k_EInputActionOrigin_Switch2_Reserved10,
+
+		k_EInputActionOrigin_SteamController2026_A,
+		k_EInputActionOrigin_SteamController2026_B,
+		k_EInputActionOrigin_SteamController2026_X,
+		k_EInputActionOrigin_SteamController2026_Y,
+		k_EInputActionOrigin_SteamController2026_L1,
+		k_EInputActionOrigin_SteamController2026_R1,
+		k_EInputActionOrigin_SteamController2026_Menu,
+		k_EInputActionOrigin_SteamController2026_View,
+		k_EInputActionOrigin_SteamController2026_LeftPad_Touch,
+		k_EInputActionOrigin_SteamController2026_LeftPad_Swipe,
+		k_EInputActionOrigin_SteamController2026_LeftPad_Click,
+		k_EInputActionOrigin_SteamController2026_LeftPad_DPadNorth,
+		k_EInputActionOrigin_SteamController2026_LeftPad_DPadSouth,
+		k_EInputActionOrigin_SteamController2026_LeftPad_DPadWest,
+		k_EInputActionOrigin_SteamController2026_LeftPad_DPadEast,
+		k_EInputActionOrigin_SteamController2026_RightPad_Touch,
+		k_EInputActionOrigin_SteamController2026_RightPad_Swipe,
+		k_EInputActionOrigin_SteamController2026_RightPad_Click,
+		k_EInputActionOrigin_SteamController2026_RightPad_DPadNorth,
+		k_EInputActionOrigin_SteamController2026_RightPad_DPadSouth,
+		k_EInputActionOrigin_SteamController2026_RightPad_DPadWest,
+		k_EInputActionOrigin_SteamController2026_RightPad_DPadEast,
+		k_EInputActionOrigin_SteamController2026_L2_SoftPull,
+		k_EInputActionOrigin_SteamController2026_L2,
+		k_EInputActionOrigin_SteamController2026_R2_SoftPull,
+		k_EInputActionOrigin_SteamController2026_R2,
+		k_EInputActionOrigin_SteamController2026_LeftStick_Move,
+		k_EInputActionOrigin_SteamController2026_L3,
+		k_EInputActionOrigin_SteamController2026_LeftStick_DPadNorth,
+		k_EInputActionOrigin_SteamController2026_LeftStick_DPadSouth,
+		k_EInputActionOrigin_SteamController2026_LeftStick_DPadWest,
+		k_EInputActionOrigin_SteamController2026_LeftStick_DPadEast,
+		k_EInputActionOrigin_SteamController2026_LeftStick_Touch,
+		k_EInputActionOrigin_SteamController2026_RightStick_Move,
+		k_EInputActionOrigin_SteamController2026_R3,
+		k_EInputActionOrigin_SteamController2026_RightStick_DPadNorth,
+		k_EInputActionOrigin_SteamController2026_RightStick_DPadSouth,
+		k_EInputActionOrigin_SteamController2026_RightStick_DPadWest,
+		k_EInputActionOrigin_SteamController2026_RightStick_DPadEast,
+		k_EInputActionOrigin_SteamController2026_RightStick_Touch,
+		k_EInputActionOrigin_SteamController2026_L4,
+		k_EInputActionOrigin_SteamController2026_R4,
+		k_EInputActionOrigin_SteamController2026_L5,
+		k_EInputActionOrigin_SteamController2026_R5,
+		k_EInputActionOrigin_SteamController2026_DPad_Move,
+		k_EInputActionOrigin_SteamController2026_DPad_North,
+		k_EInputActionOrigin_SteamController2026_DPad_South,
+		k_EInputActionOrigin_SteamController2026_DPad_West,
+		k_EInputActionOrigin_SteamController2026_DPad_East,
+		k_EInputActionOrigin_SteamController2026_Gyro_Move,
+		k_EInputActionOrigin_SteamController2026_Gyro_Pitch,
+		k_EInputActionOrigin_SteamController2026_Gyro_Yaw,
+		k_EInputActionOrigin_SteamController2026_Gyro_Roll,
+		k_EInputActionOrigin_SteamController2026_LGrip,
+		k_EInputActionOrigin_SteamController2026_RGrip,
+		k_EInputActionOrigin_SteamController2026_Reserved1,
+		k_EInputActionOrigin_SteamController2026_Reserved2,
+		k_EInputActionOrigin_SteamController2026_Reserved3,
+		k_EInputActionOrigin_SteamController2026_Reserved4,
+		k_EInputActionOrigin_SteamController2026_Reserved5,
+		k_EInputActionOrigin_SteamController2026_Reserved6,
+		k_EInputActionOrigin_SteamController2026_Reserved7,
+		k_EInputActionOrigin_SteamController2026_Reserved8,
+		k_EInputActionOrigin_SteamController2026_Reserved9,
+		k_EInputActionOrigin_SteamController2026_Reserved10,
+		k_EInputActionOrigin_SteamController2026_Reserved11,
+		k_EInputActionOrigin_SteamController2026_Reserved12,
+		k_EInputActionOrigin_SteamController2026_Reserved13,
+		k_EInputActionOrigin_SteamController2026_Reserved14,
+		k_EInputActionOrigin_SteamController2026_Reserved15,
+		k_EInputActionOrigin_SteamController2026_Reserved16,
+		k_EInputActionOrigin_SteamController2026_Reserved17,
+		k_EInputActionOrigin_SteamController2026_Reserved18,
+		k_EInputActionOrigin_SteamController2026_Reserved19,
+		k_EInputActionOrigin_SteamController2026_Reserved20,
+
+		k_EInputActionOrigin_SteamFrameController_A_Click,
+		k_EInputActionOrigin_SteamFrameController_A_Touch,
+		k_EInputActionOrigin_SteamFrameController_B_Click,
+		k_EInputActionOrigin_SteamFrameController_B_Touch,
+		k_EInputActionOrigin_SteamFrameController_X_Click,
+		k_EInputActionOrigin_SteamFrameController_X_Touch,
+		k_EInputActionOrigin_SteamFrameController_Y_Click,
+		k_EInputActionOrigin_SteamFrameController_Y_Touch,
+		k_EInputActionOrigin_SteamFrameController_LeftTrigger_Pull,
+		k_EInputActionOrigin_SteamFrameController_LeftTrigger_Click,
+		k_EInputActionOrigin_SteamFrameController_LeftTrigger_Touch,
+		k_EInputActionOrigin_SteamFrameController_RightTrigger_Pull,
+		k_EInputActionOrigin_SteamFrameController_RightTrigger_Click,
+		k_EInputActionOrigin_SteamFrameController_RightTrigger_Touch,
+		k_EInputActionOrigin_SteamFrameController_Menu_Click,
+		k_EInputActionOrigin_SteamFrameController_Menu_Touch,
+		k_EInputActionOrigin_SteamFrameController_View_Click,
+		k_EInputActionOrigin_SteamFrameController_View_Touch,
+		k_EInputActionOrigin_SteamFrameController_LeftBumper_Click,
+		k_EInputActionOrigin_SteamFrameController_LeftBumper_Touch,
+		k_EInputActionOrigin_SteamFrameController_RightBumper_Click,
+		k_EInputActionOrigin_SteamFrameController_RightBumper_Touch,
+		k_EInputActionOrigin_SteamFrameController_LeftStick_Move,
+		k_EInputActionOrigin_SteamFrameController_LeftStick_Click,
+		k_EInputActionOrigin_SteamFrameController_LeftStick_DPadNorth,
+		k_EInputActionOrigin_SteamFrameController_LeftStick_DPadSouth,
+		k_EInputActionOrigin_SteamFrameController_LeftStick_DPadWest,
+		k_EInputActionOrigin_SteamFrameController_LeftStick_DPadEast,
+		k_EInputActionOrigin_SteamFrameController_LeftStick_Touch,
+		k_EInputActionOrigin_SteamFrameController_RightStick_Move,
+		k_EInputActionOrigin_SteamFrameController_RightStick_Click,
+		k_EInputActionOrigin_SteamFrameController_RightStick_DPadNorth,
+		k_EInputActionOrigin_SteamFrameController_RightStick_DPadSouth,
+		k_EInputActionOrigin_SteamFrameController_RightStick_DPadWest,
+		k_EInputActionOrigin_SteamFrameController_RightStick_DPadEast,
+		k_EInputActionOrigin_SteamFrameController_RightStick_Touch,
+		k_EInputActionOrigin_SteamFrameController_DPad_Move,
+		k_EInputActionOrigin_SteamFrameController_DPad_North,
+		k_EInputActionOrigin_SteamFrameController_DPad_South,
+		k_EInputActionOrigin_SteamFrameController_DPad_West,
+		k_EInputActionOrigin_SteamFrameController_DPad_East,
+		k_EInputActionOrigin_SteamFrameController_DPad_Touch,
+		k_EInputActionOrigin_SteamFrameController_LeftGyro_Move,
+		k_EInputActionOrigin_SteamFrameController_LeftGyro_Pitch,
+		k_EInputActionOrigin_SteamFrameController_LeftGyro_Yaw,
+		k_EInputActionOrigin_SteamFrameController_LeftGyro_Roll,
+		k_EInputActionOrigin_SteamFrameController_RightGyro_Move,
+		k_EInputActionOrigin_SteamFrameController_RightGyro_Pitch,
+		k_EInputActionOrigin_SteamFrameController_RightGyro_Yaw,
+		k_EInputActionOrigin_SteamFrameController_RightGyro_Roll,
+		k_EInputActionOrigin_SteamFrameController_LeftGrip_Pull,
+		k_EInputActionOrigin_SteamFrameController_LeftGrip_Click,
+		k_EInputActionOrigin_SteamFrameController_LeftGrip_Touch,
+		k_EInputActionOrigin_SteamFrameController_RightGrip_Pull,
+		k_EInputActionOrigin_SteamFrameController_RightGrip_Click,
+		k_EInputActionOrigin_SteamFrameController_RightGrip_Touch,
+		k_EInputActionOrigin_SteamFrameController_LeftThumbrest_Touch,
+		k_EInputActionOrigin_SteamFrameController_RightThumbrest_Touch,
+		k_EInputActionOrigin_SteamFrameController_Reserved1,
+		k_EInputActionOrigin_SteamFrameController_Reserved2,
+		k_EInputActionOrigin_SteamFrameController_Reserved3,
+		k_EInputActionOrigin_SteamFrameController_Reserved4,
+		k_EInputActionOrigin_SteamFrameController_Reserved5,
+		k_EInputActionOrigin_SteamFrameController_Reserved6,
+		k_EInputActionOrigin_SteamFrameController_Reserved7,
+		k_EInputActionOrigin_SteamFrameController_Reserved8,
+		k_EInputActionOrigin_SteamFrameController_Reserved9,
+		k_EInputActionOrigin_SteamFrameController_Reserved10,
+		k_EInputActionOrigin_SteamFrameController_Reserved11,
+		k_EInputActionOrigin_SteamFrameController_Reserved12,
+		k_EInputActionOrigin_SteamFrameController_Reserved13,
+		k_EInputActionOrigin_SteamFrameController_Reserved14,
+		k_EInputActionOrigin_SteamFrameController_Reserved15,
+		k_EInputActionOrigin_SteamFrameController_Reserved16,
+		k_EInputActionOrigin_SteamFrameController_Reserved17,
+		k_EInputActionOrigin_SteamFrameController_Reserved18,
+		k_EInputActionOrigin_SteamFrameController_Reserved19,
+		k_EInputActionOrigin_SteamFrameController_Reserved20,
+
 		k_EInputActionOrigin_Count, // If Steam has added support for new controllers origins will go here.
 		k_EInputActionOrigin_MaximumPossibleValue = 32767, // Origins are currently a maximum of 16 bits.
 	}
@@ -714,9 +998,15 @@ namespace CSM.Helpers.Steamworks {
 
 	public enum ESteamControllerPad : int {
 		k_ESteamControllerPad_Left,
-		k_ESteamControllerPad_Right
+		k_ESteamControllerPad_Right,
+		k_ESteamControllerPad_Both,
+		k_ESteamControllerGrip_Left,
+		k_ESteamControllerGrip_Right,
+		k_ESteamControllerGrip_Both,
 	}
 
+	// Only used in the Legacy haptic call family (Steam Input api). For modern haptic locations we are using ESteamControllerPad.
+	[Flags]
 	public enum EControllerHapticLocation : int {
 		k_EControllerHapticLocation_Left = ( 1 << ESteamControllerPad.k_ESteamControllerPad_Left ),
 		k_EControllerHapticLocation_Right = ( 1 << ESteamControllerPad.k_ESteamControllerPad_Right ),
@@ -745,6 +1035,10 @@ namespace CSM.Helpers.Steamworks {
 		k_ESteamInputType_PS3Controller,		// Currently uses PS4 Origins
 		k_ESteamInputType_PS5Controller,		// Added in SDK 151
 		k_ESteamInputType_SteamDeckController,	// Added in SDK 153
+		k_ESteamInputType_SteamOSHandheld,		// Added in SDK 165
+		k_ESteamInputType_Switch2ProController,	// Added in SDK 165
+		k_ESteamInputType_SteamController2026,	// Added in SDK 165
+		k_ESteamInputType_SteamFrameControllerPair,
 		k_ESteamInputType_Count,
 		k_ESteamInputType_MaximumPossibleValue = 255,
 	}
@@ -808,7 +1102,7 @@ namespace CSM.Helpers.Steamworks {
 	// lobby type description
 	public enum ELobbyType : int {
 		k_ELobbyTypePrivate = 0,		// only way to join the lobby is to invite to someone else
-		k_ELobbyTypeFriendsOnly = 1,	// shows for friends or invitees, but not in lobby list
+		k_ELobbyTypeFriendsOnly = 1,	// shows for friends or invitees, but not in public lobby list, allows those who join to invite their own friends
 		k_ELobbyTypePublic = 2,			// visible for friends and in lobby list
 		k_ELobbyTypeInvisible = 3,		// returned by search, but not visible to other friends
 										//    useful if you want a user in two lobbies, for example matching groups together
@@ -865,12 +1159,6 @@ namespace CSM.Helpers.Steamworks {
 		k_ESteamPartyBeaconLocationDataIconURLSmall = 2,
 		k_ESteamPartyBeaconLocationDataIconURLMedium = 3,
 		k_ESteamPartyBeaconLocationDataIconURLLarge = 4,
-	}
-
-	public enum PlayerAcceptState_t : int {
-		k_EStateUnknown = 0,
-		k_EStatePlayerAccepted = 1,
-		k_EStatePlayerDeclined = 2,
 	}
 
 	//-----------------------------------------------------------------------------
@@ -960,6 +1248,8 @@ namespace CSM.Helpers.Steamworks {
 	}
 
 	// Feature types for parental settings
+	// These end up in a 32-bit bitfield so we're
+	// limited on how many we can have.
 	public enum EParentalFeature : int {
 		k_EFeatureInvalid = 0,
 		k_EFeatureStore = 1,
@@ -975,6 +1265,9 @@ namespace CSM.Helpers.Steamworks {
 		k_EFeatureLibrary = 11,
 		k_EFeatureTest = 12,
 		k_EFeatureSiteLicense = 13,
+		k_EFeatureKioskMode_Deprecated = 14,
+		k_EFeatureBlockAlways = 15,
+		k_EFeatureDesktop = 16,
 		k_EFeatureMax
 	}
 
@@ -987,6 +1280,175 @@ namespace CSM.Helpers.Steamworks {
 		k_ESteamDeviceFormFactorTablet		= 2,
 		k_ESteamDeviceFormFactorComputer	= 3,
 		k_ESteamDeviceFormFactorTV			= 4,
+		k_ESteamDeviceFormFactorVRHeadset	= 5,
+	}
+
+	//-----------------------------------------------------------------------------
+	// Purpose: The type of input in ERemotePlayInput_t
+	//-----------------------------------------------------------------------------
+	public enum ERemotePlayInputType : int {
+		k_ERemotePlayInputUnknown,
+		k_ERemotePlayInputMouseMotion,
+		k_ERemotePlayInputMouseButtonDown,
+		k_ERemotePlayInputMouseButtonUp,
+		k_ERemotePlayInputMouseWheel,
+		k_ERemotePlayInputKeyDown,
+		k_ERemotePlayInputKeyUp
+	}
+
+	//-----------------------------------------------------------------------------
+	// Purpose: Mouse buttons in ERemotePlayInput_t
+	//-----------------------------------------------------------------------------
+	public enum ERemotePlayMouseButton : int {
+		k_ERemotePlayMouseButtonLeft = 0x0001,
+		k_ERemotePlayMouseButtonRight = 0x0002,
+		k_ERemotePlayMouseButtonMiddle = 0x0010,
+		k_ERemotePlayMouseButtonX1 = 0x0020,
+		k_ERemotePlayMouseButtonX2 = 0x0040,
+	}
+
+	//-----------------------------------------------------------------------------
+	// Purpose: Mouse wheel direction in ERemotePlayInput_t
+	//-----------------------------------------------------------------------------
+	public enum ERemotePlayMouseWheelDirection : int {
+		k_ERemotePlayMouseWheelUp = 1,
+		k_ERemotePlayMouseWheelDown = 2,
+		k_ERemotePlayMouseWheelLeft = 3,
+		k_ERemotePlayMouseWheelRight = 4,
+	}
+
+	//-----------------------------------------------------------------------------
+	// Purpose: Key scancode in ERemotePlayInput_t
+	//
+	// This is a USB scancode value as defined for the Keyboard/Keypad Page (0x07)
+	// This enumeration isn't a complete list, just the most commonly used keys.
+	//-----------------------------------------------------------------------------
+	public enum ERemotePlayScancode : int {
+		k_ERemotePlayScancodeUnknown = 0,
+
+		k_ERemotePlayScancodeA = 4,
+		k_ERemotePlayScancodeB = 5,
+		k_ERemotePlayScancodeC = 6,
+		k_ERemotePlayScancodeD = 7,
+		k_ERemotePlayScancodeE = 8,
+		k_ERemotePlayScancodeF = 9,
+		k_ERemotePlayScancodeG = 10,
+		k_ERemotePlayScancodeH = 11,
+		k_ERemotePlayScancodeI = 12,
+		k_ERemotePlayScancodeJ = 13,
+		k_ERemotePlayScancodeK = 14,
+		k_ERemotePlayScancodeL = 15,
+		k_ERemotePlayScancodeM = 16,
+		k_ERemotePlayScancodeN = 17,
+		k_ERemotePlayScancodeO = 18,
+		k_ERemotePlayScancodeP = 19,
+		k_ERemotePlayScancodeQ = 20,
+		k_ERemotePlayScancodeR = 21,
+		k_ERemotePlayScancodeS = 22,
+		k_ERemotePlayScancodeT = 23,
+		k_ERemotePlayScancodeU = 24,
+		k_ERemotePlayScancodeV = 25,
+		k_ERemotePlayScancodeW = 26,
+		k_ERemotePlayScancodeX = 27,
+		k_ERemotePlayScancodeY = 28,
+		k_ERemotePlayScancodeZ = 29,
+
+		k_ERemotePlayScancode1 = 30,
+		k_ERemotePlayScancode2 = 31,
+		k_ERemotePlayScancode3 = 32,
+		k_ERemotePlayScancode4 = 33,
+		k_ERemotePlayScancode5 = 34,
+		k_ERemotePlayScancode6 = 35,
+		k_ERemotePlayScancode7 = 36,
+		k_ERemotePlayScancode8 = 37,
+		k_ERemotePlayScancode9 = 38,
+		k_ERemotePlayScancode0 = 39,
+
+		k_ERemotePlayScancodeReturn = 40,
+		k_ERemotePlayScancodeEscape = 41,
+		k_ERemotePlayScancodeBackspace = 42,
+		k_ERemotePlayScancodeTab = 43,
+		k_ERemotePlayScancodeSpace = 44,
+		k_ERemotePlayScancodeMinus = 45,
+		k_ERemotePlayScancodeEquals = 46,
+		k_ERemotePlayScancodeLeftBracket = 47,
+		k_ERemotePlayScancodeRightBracket = 48,
+		k_ERemotePlayScancodeBackslash = 49,
+		k_ERemotePlayScancodeSemicolon = 51,
+		k_ERemotePlayScancodeApostrophe = 52,
+		k_ERemotePlayScancodeGrave = 53,
+		k_ERemotePlayScancodeComma = 54,
+		k_ERemotePlayScancodePeriod = 55,
+		k_ERemotePlayScancodeSlash = 56,
+		k_ERemotePlayScancodeCapsLock = 57,
+
+		k_ERemotePlayScancodeF1 = 58,
+		k_ERemotePlayScancodeF2 = 59,
+		k_ERemotePlayScancodeF3 = 60,
+		k_ERemotePlayScancodeF4 = 61,
+		k_ERemotePlayScancodeF5 = 62,
+		k_ERemotePlayScancodeF6 = 63,
+		k_ERemotePlayScancodeF7 = 64,
+		k_ERemotePlayScancodeF8 = 65,
+		k_ERemotePlayScancodeF9 = 66,
+		k_ERemotePlayScancodeF10 = 67,
+		k_ERemotePlayScancodeF11 = 68,
+		k_ERemotePlayScancodeF12 = 69,
+
+		k_ERemotePlayScancodeInsert = 73,
+		k_ERemotePlayScancodeHome = 74,
+		k_ERemotePlayScancodePageUp = 75,
+		k_ERemotePlayScancodeDelete = 76,
+		k_ERemotePlayScancodeEnd = 77,
+		k_ERemotePlayScancodePageDown = 78,
+		k_ERemotePlayScancodeRight = 79,
+		k_ERemotePlayScancodeLeft = 80,
+		k_ERemotePlayScancodeDown = 81,
+		k_ERemotePlayScancodeUp = 82,
+
+		k_ERemotePlayScancodeKeypadDivide = 84,
+		k_ERemotePlayScancodeKeypadMultiply = 85,
+		k_ERemotePlayScancodeKeypadMinus = 86,
+		k_ERemotePlayScancodeKeypadPlus = 87,
+		k_ERemotePlayScancodeKeypadEnter = 88,
+		k_ERemotePlayScancodeKeypad1 = 89,
+		k_ERemotePlayScancodeKeypad2 = 90,
+		k_ERemotePlayScancodeKeypad3 = 91,
+		k_ERemotePlayScancodeKeypad4 = 92,
+		k_ERemotePlayScancodeKeypad5 = 93,
+		k_ERemotePlayScancodeKeypad6 = 94,
+		k_ERemotePlayScancodeKeypad7 = 95,
+		k_ERemotePlayScancodeKeypad8 = 96,
+		k_ERemotePlayScancodeKeypad9 = 97,
+		k_ERemotePlayScancodeKeypad0 = 98,
+		k_ERemotePlayScancodeKeypadPeriod = 99,
+
+		k_ERemotePlayScancodeLeftControl = 224,
+		k_ERemotePlayScancodeLeftShift = 225,
+		k_ERemotePlayScancodeLeftAlt = 226,
+		k_ERemotePlayScancodeLeftGUI = 227, // windows, command (apple), meta
+		k_ERemotePlayScancodeRightControl = 228,
+		k_ERemotePlayScancodeRightShift = 229,
+		k_ERemotePlayScancodeRightALT = 230,
+		k_ERemotePlayScancodeRightGUI = 231, // windows, command (apple), meta
+	}
+
+	//-----------------------------------------------------------------------------
+	// Purpose: Key modifier in ERemotePlayInput_t
+	//-----------------------------------------------------------------------------
+	public enum ERemotePlayKeyModifier : int {
+		k_ERemotePlayKeyModifierNone			= 0x0000,
+		k_ERemotePlayKeyModifierLeftShift		= 0x0001,
+		k_ERemotePlayKeyModifierRightShift		= 0x0002,
+		k_ERemotePlayKeyModifierLeftControl		= 0x0040,
+		k_ERemotePlayKeyModifierRightControl	= 0x0080,
+		k_ERemotePlayKeyModifierLeftAlt			= 0x0100,
+		k_ERemotePlayKeyModifierRightAlt		= 0x0200,
+		k_ERemotePlayKeyModifierLeftGUI			= 0x0400,
+		k_ERemotePlayKeyModifierRightGUI		= 0x0800,
+		k_ERemotePlayKeyModifierNumLock			= 0x1000,
+		k_ERemotePlayKeyModifierCapsLock		= 0x2000,
+		k_ERemotePlayKeyModifierMask			= 0xFFFF,
 	}
 
 	[Flags]
@@ -1030,9 +1492,10 @@ namespace CSM.Helpers.Steamworks {
 		k_EWorkshopFileTypeSteamworksAccessInvite = 13,		// internal
 		k_EWorkshopFileTypeSteamVideo			  = 14,		// Steam video
 		k_EWorkshopFileTypeGameManagedItem		  = 15,		// managed completely by the game, not the user, and not shown on the web
+		k_EWorkshopFileTypeClip					  = 16,		// internal
 
 		// Update k_EWorkshopFileTypeMax if you add values.
-		k_EWorkshopFileTypeMax = 16
+		k_EWorkshopFileTypeMax = 17
 
 	}
 
@@ -1107,6 +1570,31 @@ namespace CSM.Helpers.Steamworks {
 		k_EVRScreenshotType_StereoPanorama	= 5
 	}
 
+	// callbacks
+	// Controls the color of the timeline bar segments. The value names listed here map to a multiplayer game, where
+	// the user starts a game (in menus), then joins a multiplayer session that first has a character selection lobby
+	// then finally the multiplayer session starts. However, you can also map these values to any type of game. In a single
+	// player game where you visit towns & dungeons, you could set k_ETimelineGameMode_Menus when the player is in a town
+	// buying items, k_ETimelineGameMode_Staging for when a dungeon is loading and k_ETimelineGameMode_Playing for when
+	// inside the dungeon fighting monsters.
+	public enum ETimelineGameMode : int {
+		k_ETimelineGameMode_Invalid = 0,
+		k_ETimelineGameMode_Playing = 1,
+		k_ETimelineGameMode_Staging = 2,
+		k_ETimelineGameMode_Menus = 3,
+		k_ETimelineGameMode_LoadingScreen = 4,
+
+		k_ETimelineGameMode_Max, // one past the last valid value
+	}
+
+	// Used in AddTimelineEvent, where Featured events will be offered before Standard events
+	public enum ETimelineEventClipPriority : int {
+		k_ETimelineEventClipPriority_Invalid = 0,
+		k_ETimelineEventClipPriority_None = 1,
+		k_ETimelineEventClipPriority_Standard = 2,
+		k_ETimelineEventClipPriority_Featured = 3,
+	}
+
 	// Matching UGC types for queries
 	public enum EUGCMatchingUGCType : int {
 		k_EUGCMatchingUGCType_Items				 = 0,		// both mtx items and ready-to-use items
@@ -1172,6 +1660,8 @@ namespace CSM.Helpers.Steamworks {
 		k_EUGCQuery_RankedByPlaytimeSessionsTrend				  = 17,
 		k_EUGCQuery_RankedByLifetimePlaytimeSessions			  = 18,
 		k_EUGCQuery_RankedByLastUpdatedDate						  = 19,
+		k_EUGCQuery_RankedByNumParentItems						  = 20,
+		k_EUGCQuery_RankedByNumParentCollections				  = 21,
 	}
 
 	public enum EItemUpdateStatus : int {
@@ -1192,6 +1682,7 @@ namespace CSM.Helpers.Steamworks {
 		k_EItemStateNeedsUpdate		= 8,	// items needs an update. Either because it's not installed yet or creator updated content
 		k_EItemStateDownloading		= 16,	// item update is currently downloading
 		k_EItemStateDownloadPending	= 32,	// DownloadItem() was called for this item, content isn't available until DownloadItemResult_t is fired
+		k_EItemStateDisabledLocally = 64,	// Item is disabled locally, so it shouldn't be considered subscribed
 	}
 
 	public enum EItemStatistic : int {
@@ -1223,7 +1714,16 @@ namespace CSM.Helpers.Steamworks {
 																	// |   |Dn |       |
 																	// +---+---+---+---+
 		k_EItemPreviewType_EnvironmentMap_LatLong			= 4,	// standard image file expected
+		k_EItemPreviewType_Clip								= 5,	// clip id is stored
 		k_EItemPreviewType_ReservedMax						= 255,	// you can specify your own types above this value
+	}
+
+	public enum EUGCContentDescriptorID : int {
+		k_EUGCContentDescriptor_NudityOrSexualContent	= 1,
+		k_EUGCContentDescriptor_FrequentViolenceOrGore	= 2,
+		k_EUGCContentDescriptor_AdultOnlySexualContent	= 3,
+		k_EUGCContentDescriptor_GratuitousSexualContent = 4,
+		k_EUGCContentDescriptor_AnyMatureContent		= 5,
 	}
 
 	public enum EFailureType : int {
@@ -1293,10 +1793,34 @@ namespace CSM.Helpers.Steamworks {
 
 	// The context where text filtering is being done
 	public enum ETextFilteringContext : int {
-		k_ETextFilteringContextUnknown = 0,	// Unknown context
-		k_ETextFilteringContextGameContent = 1,	// Game content, only legally required filtering is performed
-		k_ETextFilteringContextChat = 2,	// Chat from another player
-		k_ETextFilteringContextName = 3,	// Character or item name
+		k_ETextFilteringContextUnknown = 0,			// Unknown context
+		k_ETextFilteringContextGameContent = 1,		// Game content, only legally required filtering is performed
+		k_ETextFilteringContextChat = 2,			// Chat from another player
+		k_ETextFilteringContextName = 3,			// Character or item name
+	}
+
+	// Steam device list
+	public enum ESteamHardwareType : int {
+		k_ESteamHardwareTypeNone = 0,				// Not playing on a Steam hardware device
+		k_ESteamHardwareTypeSteamDeck = 1,
+		k_ESteamHardwareTypeSteamMachine = 2,
+		k_ESteamHardwareTypeSteamFrame = 3,
+	}
+
+	// Default game settings profile
+	public enum ESteamHardwareDefaultConfig : int {
+		k_ESteamHardwareDefaultConfigNone = 0,
+
+		// map these general values to user presets. See GetSteamHardwareDefaultConfig() for more info.
+		k_ESteamHardwareDefaultConfigLow = 1,
+		k_ESteamHardwareDefaultConfigMedium = 2,
+		k_ESteamHardwareDefaultConfigHigh = 3,
+		k_ESteamHardwareDefaultConfigMax = 4,
+
+		// machine specific configurations
+		k_ESteamHardwareDefaultConfigSteamDeck = 5,
+		k_ESteamHardwareDefaultConfigSteamMachine = 6,
+		k_ESteamHardwareDefaultConfigSteamFrame = 7,
 	}
 
 	//-----------------------------------------------------------------------------
@@ -1314,6 +1838,19 @@ namespace CSM.Helpers.Steamworks {
 		eServerResponded = 0,
 		eServerFailedToRespond,
 		eNoServersListedOnMasterServer // for the Internet query type, returned in response callback if no servers of this type match
+	}
+
+	//----------------------------------------------------------------------------------------------------------------------------------------------------------//
+	//	Steam API setup & shutdown
+	//
+	//	These functions manage loading, initializing and shutdown of the steamclient.dll
+	//
+	//----------------------------------------------------------------------------------------------------------------------------------------------------------//
+	public enum ESteamAPIInitResult : int {
+		k_ESteamAPIInitResult_OK = 0,
+		k_ESteamAPIInitResult_FailedGeneric = 1, // Some other failure
+		k_ESteamAPIInitResult_NoSteamClient = 2, // We cannot connect to Steam, steam probably isn't running
+		k_ESteamAPIInitResult_VersionMismatch = 3, // Steam client appears to be out of date
 	}
 
 	public enum EServerMode : int {
@@ -1391,7 +1928,7 @@ namespace CSM.Helpers.Steamworks {
 		k_EResultAccountLogonDenied = 63,			// account login denied due to 2nd factor authentication failure
 		k_EResultCannotUseOldPassword = 64,			// The requested new password is not legal
 		k_EResultInvalidLoginAuthCode = 65,			// account login denied due to auth code invalid
-		k_EResultAccountLogonDeniedNoMail = 66,		// account login denied due to 2nd factor auth failure - and no mail has been sent
+		k_EResultAccountLogonDeniedNoMail = 66,		// account login denied due to 2nd factor auth failure - and no mail has been sent - partner site specific
 		k_EResultHardwareNotCapableOfIPT = 67,		//
 		k_EResultIPTInitError = 68,					//
 		k_EResultParentalControlRestricted = 69,	// operation failed due to parental control restrictions for current user
@@ -1453,6 +1990,10 @@ namespace CSM.Helpers.Steamworks {
 		k_EResultChargerRequired = 125,				// The operation requires a charger to be plugged in, which wasn't present
 		k_EResultCachedCredentialInvalid = 126,		// Cached credential was invalid - user must reauthenticate
 		K_EResultPhoneNumberIsVOIP = 127,			// The phone number provided is a Voice Over IP number
+		k_EResultNotSupported = 128,				// The data being accessed is not supported by this API
+		k_EResultFamilySizeLimitExceeded = 129,		// Reached the maximum size of the family
+		k_EResultOfflineAppCacheInvalid = 130,		// The local data for the offline mode cache is insufficient to login
+		k_EResultTryLater = 131,					// retry the operation later
 	}
 
 	// Error codes for use with the voice functions
@@ -1512,6 +2053,7 @@ namespace CSM.Helpers.Steamworks {
 		k_EAuthSessionResponseAuthTicketInvalidAlreadyUsed = 7,	// This ticket has already been used, it is not valid.
 		k_EAuthSessionResponseAuthTicketInvalid = 8,			// This ticket is not from a user instance currently connected to steam.
 		k_EAuthSessionResponsePublisherIssuedBan = 9,			// The user is banned for this game. The ban came via the web api and not VAC
+		k_EAuthSessionResponseAuthTicketNetworkIdentityFailure = 10,	// The network identity in the ticket does not match the server authenticating the ticket
 	}
 
 	// results from UserHasLicenseForApp
@@ -1599,6 +2141,7 @@ namespace CSM.Helpers.Steamworks {
 	// Purpose: Possible positions to tell the overlay to show notifications in
 	//-----------------------------------------------------------------------------
 	public enum ENotificationPosition : int {
+		k_EPositionInvalid = -1,
 		k_EPositionTopLeft = 0,
 		k_EPositionTopRight = 1,
 		k_EPositionBottomLeft = 2,
@@ -1692,6 +2235,9 @@ namespace CSM.Helpers.Steamworks {
 
 		// User accepted a wallet gift that was recently purchased
 		k_EMarketNotAllowedReason_AcceptedWalletGift = (1 << 15),
+
+		// User did something that triggered a trade cooldown (like reversing trades)
+		k_EMarketNotAllowedReason_TradeCooldown = (1 << 16),
 	}
 
 	//
@@ -1736,24 +2282,14 @@ namespace CSM.Helpers.Steamworks {
 		k_EDurationControlOnlineState_OnlineHighPri = 3,		// currently in online play and requests not to be interrupted
 	}
 
-	public enum EGameSearchErrorCode_t : int {
-		k_EGameSearchErrorCode_OK = 1,
-		k_EGameSearchErrorCode_Failed_Search_Already_In_Progress = 2,
-		k_EGameSearchErrorCode_Failed_No_Search_In_Progress = 3,
-		k_EGameSearchErrorCode_Failed_Not_Lobby_Leader = 4, // if not the lobby leader can not call SearchForGameWithLobby
-		k_EGameSearchErrorCode_Failed_No_Host_Available = 5, // no host is available that matches those search params
-		k_EGameSearchErrorCode_Failed_Search_Params_Invalid = 6, // search params are invalid
-		k_EGameSearchErrorCode_Failed_Offline = 7, // offline, could not communicate with server
-		k_EGameSearchErrorCode_Failed_NotAuthorized = 8, // either the user or the application does not have priveledges to do this
-		k_EGameSearchErrorCode_Failed_Unknown_Error = 9, // unknown error
-	}
-
-	public enum EPlayerResult_t : int {
-		k_EPlayerResultFailedToConnect = 1, // failed to connect after confirming
-		k_EPlayerResultAbandoned = 2,		// quit game without completing it
-		k_EPlayerResultKicked = 3,			// kicked by other players/moderator/server rules
-		k_EPlayerResultIncomplete = 4,		// player stayed to end but game did not conclude successfully ( nofault to player )
-		k_EPlayerResultCompleted = 5,		// player completed game
+	[Flags]
+	public enum EBetaBranchFlags : int {
+		k_EBetaBranch_None			= 0,
+		k_EBetaBranch_Default		= 1,	// this is the default branch ("public")
+		k_EBetaBranch_Available		= 2,	// this branch can be selected (available)
+		k_EBetaBranch_Private		= 4,	// this is a private branch (password protected)
+		k_EBetaBranch_Selected		= 8,	// this is the currently selected branch (active)
+		k_EBetaBranch_Installed		= 16,	// this is the currently installed branch (mounted)
 	}
 
 	public enum ESteamIPv6ConnectivityProtocol : int {
@@ -1792,61 +2328,76 @@ namespace CSM.Helpers.Steamworks {
 	// of each of these.
 	public enum EHTTPStatusCode : int {
 		// Invalid status code (this isn't defined in HTTP, used to indicate unset in our code)
-		k_EHTTPStatusCodeInvalid =					0,
+		k_EHTTPStatusCodeInvalid = 0,
 
 		// Informational codes
-		k_EHTTPStatusCode100Continue =				100,
-		k_EHTTPStatusCode101SwitchingProtocols =	101,
+		k_EHTTPStatusCode100Continue = 100,
+		k_EHTTPStatusCode101SwitchingProtocols = 101,
 
 		// Success codes
-		k_EHTTPStatusCode200OK =					200,
-		k_EHTTPStatusCode201Created =				201,
-		k_EHTTPStatusCode202Accepted =				202,
-		k_EHTTPStatusCode203NonAuthoritative =		203,
-		k_EHTTPStatusCode204NoContent =				204,
-		k_EHTTPStatusCode205ResetContent =			205,
-		k_EHTTPStatusCode206PartialContent =		206,
+		k_EHTTPStatusCode200OK = 200,
+		k_EHTTPStatusCode201Created = 201,
+		k_EHTTPStatusCode202Accepted = 202,
+		k_EHTTPStatusCode203NonAuthoritative = 203,
+		k_EHTTPStatusCode204NoContent = 204,
+		k_EHTTPStatusCode205ResetContent = 205,
+		k_EHTTPStatusCode206PartialContent = 206,
 
 		// Redirection codes
-		k_EHTTPStatusCode300MultipleChoices =		300,
-		k_EHTTPStatusCode301MovedPermanently =		301,
-		k_EHTTPStatusCode302Found =					302,
-		k_EHTTPStatusCode303SeeOther =				303,
-		k_EHTTPStatusCode304NotModified =			304,
-		k_EHTTPStatusCode305UseProxy =				305,
+		k_EHTTPStatusCode300MultipleChoices = 300,
+		k_EHTTPStatusCode301MovedPermanently = 301,
+		k_EHTTPStatusCode302Found = 302,
+		k_EHTTPStatusCode303SeeOther = 303,
+		k_EHTTPStatusCode304NotModified = 304,
+		k_EHTTPStatusCode305UseProxy = 305,
 		//k_EHTTPStatusCode306Unused =				306, (used in old HTTP spec, now unused in 1.1)
-		k_EHTTPStatusCode307TemporaryRedirect =		307,
+		k_EHTTPStatusCode307TemporaryRedirect = 307,
+		k_EHTTPStatusCode308PermanentRedirect = 308,
 
 		// Error codes
-		k_EHTTPStatusCode400BadRequest =			400,
-		k_EHTTPStatusCode401Unauthorized =			401, // You probably want 403 or something else. 401 implies you're sending a WWW-Authenticate header and the client can sent an Authorization header in response.
-		k_EHTTPStatusCode402PaymentRequired =		402, // This is reserved for future HTTP specs, not really supported by clients
-		k_EHTTPStatusCode403Forbidden =				403,
-		k_EHTTPStatusCode404NotFound =				404,
-		k_EHTTPStatusCode405MethodNotAllowed =		405,
-		k_EHTTPStatusCode406NotAcceptable =			406,
-		k_EHTTPStatusCode407ProxyAuthRequired =		407,
-		k_EHTTPStatusCode408RequestTimeout =		408,
-		k_EHTTPStatusCode409Conflict =				409,
-		k_EHTTPStatusCode410Gone =					410,
-		k_EHTTPStatusCode411LengthRequired =		411,
-		k_EHTTPStatusCode412PreconditionFailed =	412,
-		k_EHTTPStatusCode413RequestEntityTooLarge =	413,
-		k_EHTTPStatusCode414RequestURITooLong =		414,
-		k_EHTTPStatusCode415UnsupportedMediaType =	415,
+		k_EHTTPStatusCode400BadRequest = 400,
+		k_EHTTPStatusCode401Unauthorized = 401, // You probably want 403 or something else. 401 implies you're sending a WWW-Authenticate header and the client can sent an Authorization header in response.
+		k_EHTTPStatusCode402PaymentRequired = 402, // This is reserved for future HTTP specs, not really supported by clients
+		k_EHTTPStatusCode403Forbidden = 403,
+		k_EHTTPStatusCode404NotFound = 404,
+		k_EHTTPStatusCode405MethodNotAllowed = 405,
+		k_EHTTPStatusCode406NotAcceptable = 406,
+		k_EHTTPStatusCode407ProxyAuthRequired = 407,
+		k_EHTTPStatusCode408RequestTimeout = 408,
+		k_EHTTPStatusCode409Conflict = 409,
+		k_EHTTPStatusCode410Gone = 410,
+		k_EHTTPStatusCode411LengthRequired = 411,
+		k_EHTTPStatusCode412PreconditionFailed = 412,
+		k_EHTTPStatusCode413RequestEntityTooLarge = 413,
+		k_EHTTPStatusCode414RequestURITooLong = 414,
+		k_EHTTPStatusCode415UnsupportedMediaType = 415,
 		k_EHTTPStatusCode416RequestedRangeNotSatisfiable = 416,
-		k_EHTTPStatusCode417ExpectationFailed =		417,
-		k_EHTTPStatusCode4xxUnknown = 				418, // 418 is reserved, so we'll use it to mean unknown
-		k_EHTTPStatusCode429TooManyRequests	=		429,
-		k_EHTTPStatusCode444ConnectionClosed =		444, // nginx only?
+		k_EHTTPStatusCode417ExpectationFailed = 417,
+		k_EHTTPStatusCode4xxUnknown = 418, // 418 is reserved, so we'll use it to mean unknown
+		k_EHTTPStatusCode421MisdirectedRequest = 421,
+		k_EHTTPStatusCode422UnprocessableContent = 422,
+		k_EHTTPStatusCode423Locked = 423,
+		k_EHTTPStatusCode424FailedDependency = 424,
+		k_EHTTPStatusCode425TooEarly = 425,
+		k_EHTTPStatusCode426UpgradeRequired = 426,
+		k_EHTTPStatusCode428PreconditionRequired = 428,
+		k_EHTTPStatusCode429TooManyRequests = 429,
+		k_EHTTPStatusCode431RequestHeaderFieldsTooLarge = 431,
+		k_EHTTPStatusCode444ConnectionClosed = 444, // nginx only?
+		k_EHTTPStatusCode451UnavailableForLegalReasons = 451,
 
 		// Server error codes
-		k_EHTTPStatusCode500InternalServerError =	500,
-		k_EHTTPStatusCode501NotImplemented =		501,
-		k_EHTTPStatusCode502BadGateway =			502,
-		k_EHTTPStatusCode503ServiceUnavailable =	503,
-		k_EHTTPStatusCode504GatewayTimeout =		504,
+		k_EHTTPStatusCode500InternalServerError = 500,
+		k_EHTTPStatusCode501NotImplemented = 501,
+		k_EHTTPStatusCode502BadGateway = 502,
+		k_EHTTPStatusCode503ServiceUnavailable = 503,
+		k_EHTTPStatusCode504GatewayTimeout = 504,
 		k_EHTTPStatusCode505HTTPVersionNotSupported = 505,
+		k_EHTTPStatusCode506VariantAlsoNegotiates = 506,
+		k_EHTTPStatusCode507InsufficientStorage = 507,
+		k_EHTTPStatusCode508LoopDetected = 508,
+		k_EHTTPStatusCode510NotExtended = 510,
+		k_EHTTPStatusCode511NetworkAuthenticationRequired = 511,
 		k_EHTTPStatusCode5xxUnknown =				599,
 	}
 
@@ -1893,10 +2444,6 @@ namespace CSM.Helpers.Steamworks {
 		k_ESteamNetworkingIdentityType_SteamID = 16, // 64-bit CSteamID
 		k_ESteamNetworkingIdentityType_XboxPairwiseID = 17, // Publisher-specific user identity, as string
 		k_ESteamNetworkingIdentityType_SonyPSN = 18, // 64-bit ID
-		k_ESteamNetworkingIdentityType_GoogleStadia = 19, // 64-bit ID
-		//k_ESteamNetworkingIdentityType_NintendoNetworkServiceAccount,
-		//k_ESteamNetworkingIdentityType_EpicGameStore
-		//k_ESteamNetworkingIdentityType_WeGame
 
 		//
 		// Special identifiers.
@@ -2309,6 +2856,42 @@ namespace CSM.Helpers.Steamworks {
 		/// Default is 512k (524288 bytes)
 		k_ESteamNetworkingConfig_SendBufferSize = 9,
 
+		/// [connection int32] Upper limit on total size (in bytes) of received messages
+		/// that will be buffered waiting to be processed by the application.  If this limit
+		/// is exceeded, packets will be dropped.  This is to protect us from a malicious
+		/// peer flooding us with messages faster than we can process them.
+		///
+		/// This must be bigger than k_ESteamNetworkingConfig_RecvMaxMessageSize
+		k_ESteamNetworkingConfig_RecvBufferSize = 47,
+
+		/// [connection int32] Upper limit on the number of received messages that will
+		/// that will be buffered waiting to be processed by the application.  If this limit
+		/// is exceeded, packets will be dropped.  This is to protect us from a malicious
+		/// peer flooding us with messages faster than we can pull them off the wire.
+		k_ESteamNetworkingConfig_RecvBufferMessages = 48,
+
+		/// [connection int32] Maximum message size that we are willing to receive.
+		/// if a client attempts to send us a message larger than this, the connection
+		/// will be immediately closed.
+		///
+		/// Default is 512k (524288 bytes).  Note that the peer needs to be able to
+		/// send a message this big.  (See k_cbMaxSteamNetworkingSocketsMessageSizeSend.)
+		k_ESteamNetworkingConfig_RecvMaxMessageSize = 49,
+
+		/// [connection int32] Max number of message segments that can be received
+		/// in a single UDP packet.  While decoding a packet, if the number of segments
+		/// exceeds this, we will abort further packet processing.
+		///
+		/// The default is effectively unlimited.  If you know that you very rarely
+		/// send small packets, you can protect yourself from malicious senders by
+		/// lowering this number.
+		///
+		/// In particular, if you are NOT using the reliability layer and are only using
+		/// SteamNetworkingSockets for datagram transport, setting this to a very low
+		/// number may be beneficial.  (We recommend a value of 2.)  Make sure your sender
+		/// disables Nagle!
+		k_ESteamNetworkingConfig_RecvMaxSegmentsPerPacket = 50,
+
 		/// [connection int64] Get/set userdata as a configuration option.
 		/// The default value is -1.   You may want to set the user data as
 		/// a config value, instead of using ISteamNetworkingSockets::SetConnectionUserData
@@ -2344,9 +2927,12 @@ namespace CSM.Helpers.Steamworks {
 		//    ensure you have the current value.
 		k_ESteamNetworkingConfig_ConnectionUserData = 40,
 
-		/// [connection int32] Minimum/maximum send rate clamp, 0 is no limit.
-		/// This value will control the min/max allowed sending rate that
-		/// bandwidth estimation is allowed to reach.  Default is 0 (no-limit)
+		/// [connection int32] Minimum/maximum send rate clamp, in bytes/sec.
+		/// At the time of this writing these two options should always be set to
+		/// the same value, to manually configure a specific send rate.  The default
+		/// value is 256K.  Eventually we hope to have the library estimate the bandwidth
+		/// of the channel and set the send rate to that estimated bandwidth, and these
+		/// values will only set limits on that send rate.
 		k_ESteamNetworkingConfig_SendRateMin = 10,
 		k_ESteamNetworkingConfig_SendRateMax = 11,
 
@@ -2365,9 +2951,18 @@ namespace CSM.Helpers.Steamworks {
 		/// we won't automatically reject a connection due to a failure to authenticate.
 		/// (You can examine the incoming connection and decide whether to accept it.)
 		///
+		/// 0: Don't attempt or accept unauthorized connections
+		/// 1: Attempt authorization when connecting, and allow unauthorized peers, but emit warnings
+		/// 2: don't attempt authentication, or complain if peer is unauthenticated
+		///
 		/// This is a dev configuration value, and you should not let users modify it in
 		/// production.
 		k_ESteamNetworkingConfig_IP_AllowWithoutAuth = 23,
+
+		/// [connection int32] The same as IP_AllowWithoutAuth, but will only apply
+		/// for connections to/from localhost addresses.  Whichever value is larger
+		/// (more permissive) will be used.
+		k_ESteamNetworkingConfig_IPLocalHost_AllowWithoutAuth = 52,
 
 		/// [connection int32] Do not send UDP packets with a payload of
 		/// larger than N bytes.  If you set this, k_ESteamNetworkingConfig_MTU_DataSize
@@ -2498,6 +3093,17 @@ namespace CSM.Helpers.Steamworks {
 		/// generic platform UI.  (Only available on Steam.)
 		k_ESteamNetworkingConfig_EnableDiagnosticsUI = 46,
 
+		/// [connection int32] Send of time-since-previous-packet values in each UDP packet.
+		/// This add a small amount of packet overhead but allows for detailed jitter measurements
+		/// to be made by the receiver.
+		///
+		/// -  0: disables the sending
+		/// -  1: enables sending
+		/// - -1: (the default) Use the default for the connection type.  For plain UDP connections,
+		///       this is disabled, and for relayed connections, it is enabled.  Note that relays
+		///       always send the value.
+		k_ESteamNetworkingConfig_SendTimeSincePreviousPacket = 59,
+
 	//
 	// Simulating network conditions
 	//
@@ -2515,15 +3121,53 @@ namespace CSM.Helpers.Steamworks {
 		k_ESteamNetworkingConfig_FakePacketLag_Send = 4,
 		k_ESteamNetworkingConfig_FakePacketLag_Recv = 5,
 
-		/// [global float] 0-100 Percentage of packets we will add additional delay
-		/// to (causing them to be reordered)
+		/// Simulated jitter/clumping.
+		///
+		/// For each packet, a jitter value is determined (which may
+		/// be zero).  This amount is added as extra delay to the
+		/// packet.  When a subsequent packet is queued, it receives its
+		/// own random jitter amount from the current time.  if this would
+		/// result in the packets being delivered out of order, the later
+		/// packet queue time is adjusted to happen after the first packet.
+		/// Thus simulating jitter by itself will not reorder packets, but it
+		/// can "clump" them.
+		///
+		///	- Avg: A random jitter time is generated using an exponential
+		///   distribution using this value as the mean (ms).  The default
+		///   is zero, which disables random jitter.
+		/// - Max: Limit the random jitter time to this value (ms).
+		///	- Pct: odds (0-100) that a random jitter value for the packet
+		///   will be generated.  Otherwise, a jitter value of zero
+		///   is used, and the packet will only be delayed by the jitter
+		///   system if necessary to retain order, due to the jitter of a
+		///   previous packet.
+		///
+		/// All values are [global float]
+		///
+		/// Fake jitter is simulated after fake lag, but before reordering.
+		k_ESteamNetworkingConfig_FakePacketJitter_Send_Avg = 53,
+		k_ESteamNetworkingConfig_FakePacketJitter_Send_Max = 54,
+		k_ESteamNetworkingConfig_FakePacketJitter_Send_Pct = 55,
+		k_ESteamNetworkingConfig_FakePacketJitter_Recv_Avg = 56,
+		k_ESteamNetworkingConfig_FakePacketJitter_Recv_Max = 57,
+		k_ESteamNetworkingConfig_FakePacketJitter_Recv_Pct = 58,
+
+		/// [global float] 0-100 Percentage of packets we will add additional
+		/// delay to.  If other packet(s) are sent/received within this delay
+		/// window (that doesn't also randomly receive the same extra delay),
+		/// then the packets become reordered.
+		///
+		/// This mechanism is primarily intended to generate out-of-order
+		/// packets.  To simulate random jitter, use the FakePacketJitter.
+		/// Fake packet reordering is applied after fake lag and jitter
 		k_ESteamNetworkingConfig_FakePacketReorder_Send = 6,
 		k_ESteamNetworkingConfig_FakePacketReorder_Recv = 7,
 
-		/// [global int32] Extra delay, in ms, to apply to reordered packets.
+		/// [global int32] Extra delay, in ms, to apply to reordered
+		/// packets.  The same time value is used for sending and receiving.
 		k_ESteamNetworkingConfig_FakePacketReorder_Time = 8,
 
-		/// [global float 0--100] Globally duplicate some percentage of packets we send
+		/// [global float 0--100] Globally duplicate some percentage of packets.
 		k_ESteamNetworkingConfig_FakePacketDup_Send = 26,
 		k_ESteamNetworkingConfig_FakePacketDup_Recv = 27,
 
@@ -2549,6 +3193,32 @@ namespace CSM.Helpers.Steamworks {
 		k_ESteamNetworkingConfig_FakeRateLimit_Send_Burst = 43,
 		k_ESteamNetworkingConfig_FakeRateLimit_Recv_Rate = 44,
 		k_ESteamNetworkingConfig_FakeRateLimit_Recv_Burst = 45,
+
+		// Timeout used for out-of-order correction.  This is used when we see a small
+		// gap in the sequence number on a packet flow.  For example let's say we are
+		// processing packet 105 when the most recent one was 103.  104 might have dropped,
+		// but there is also a chance that packets are simply being reordered.  It is very
+		// common on certain types of connections for packet 104 to arrive very soon after 105,
+		// especially if 104 was large and 104 was small.  In this case, when we see packet 105
+		// we will shunt it aside and pend it, in the hopes of seeing 104 soon after.  If 104
+		// arrives before the a timeout occurs, then we can deliver the packets in order to the
+		// remainder of packet processing, and we will record this as a "correctable" out-of-order
+		// situation.  If the timer expires, then we will process packet 105, and assume for now
+		// that 104 has dropped.  (If 104 later arrives, we will process it, but that will be
+		// accounted for as uncorrected.)
+		//
+		// The default value is 1000 microseconds.  Note that the Windows scheduler does not
+		// have microsecond precision.
+		//
+		// Set the value to 0 to disable out of order correction at the packet layer.
+		// In many cases we are still effectively able to correct the situation because
+		// reassembly of message fragments is tolerant of fragments packets arriving out of
+		// order.  Also, when messages are decoded and inserted into the queue for the app
+		// to receive them, we will correct out of order messages that have not been
+		// dequeued by the app yet.  However, when out-of-order packets are corrected
+		// at the packet layer, they will not reduce the connection quality measure.
+		// (E.g. SteamNetConnectionRealTimeStatus_t::m_flConnectionQualityLocal)
+		k_ESteamNetworkingConfig_OutOfOrderCorrectionWindowMicroseconds = 51,
 
 	//
 	// Callbacks
@@ -2663,24 +3333,24 @@ namespace CSM.Helpers.Steamworks {
 	// Settings for SDR relayed connections
 	//
 
-		/// [int32 global] If the first N pings to a port all fail, mark that port as unavailable for
+		/// [global int32] If the first N pings to a port all fail, mark that port as unavailable for
 		/// a while, and try a different one.  Some ISPs and routers may drop the first
 		/// packet, so setting this to 1 may greatly disrupt communications.
 		k_ESteamNetworkingConfig_SDRClient_ConsecutitivePingTimeoutsFailInitial = 19,
 
-		/// [int32 global] If N consecutive pings to a port fail, after having received successful
+		/// [global int32] If N consecutive pings to a port fail, after having received successful
 		/// communication, mark that port as unavailable for a while, and try a
 		/// different one.
 		k_ESteamNetworkingConfig_SDRClient_ConsecutitivePingTimeoutsFail = 20,
 
-		/// [int32 global] Minimum number of lifetime pings we need to send, before we think our estimate
+		/// [global int32] Minimum number of lifetime pings we need to send, before we think our estimate
 		/// is solid.  The first ping to each cluster is very often delayed because of NAT,
 		/// routers not having the best route, etc.  Until we've sent a sufficient number
 		/// of pings, our estimate is often inaccurate.  Keep pinging until we get this
 		/// many pings.
 		k_ESteamNetworkingConfig_SDRClient_MinPingsBeforePingAccurate = 21,
 
-		/// [int32 global] Set all steam datagram traffic to originate from the same
+		/// [global int32] Set all steam datagram traffic to originate from the same
 		/// local port. By default, we open up a new UDP socket (on a different local
 		/// port) for each relay.  This is slightly less optimal, but it works around
 		/// some routers that don't implement NAT properly.  If you have intermittent
@@ -2692,10 +3362,13 @@ namespace CSM.Helpers.Steamworks {
 		/// only use relays in that cluster.  E.g. 'iad'
 		k_ESteamNetworkingConfig_SDRClient_ForceRelayCluster = 29,
 
-		/// [connection string] For debugging, generate our own (unsigned) ticket, using
-		/// the specified  gameserver address.  Router must be configured to accept unsigned
-		/// tickets.
-		k_ESteamNetworkingConfig_SDRClient_DebugTicketAddress = 30,
+		/// [connection string] For development, a base-64 encoded ticket generated
+		/// using the cert tool.  This can be used to connect to a gameserver via SDR
+		/// without a ticket generated using the game coordinator.  (You will still
+		/// need a key that is trusted for your app, however.)
+		///
+		/// This can also be passed using the SDR_DEVTICKET environment variable
+		k_ESteamNetworkingConfig_SDRClient_DevTicket = 30,
 
 		/// [global string] For debugging.  Override list of relays from the config with
 		/// this set (maybe just one).  Comma-separated list.
@@ -2707,6 +3380,10 @@ namespace CSM.Helpers.Steamworks {
 		/// This is a dev configuration value, you probably should not let users modify it
 		/// in production.
 		k_ESteamNetworkingConfig_SDRClient_FakeClusterPing = 36,
+
+		/// [global int32] When probing the SteamDatagram network, we limit exploration
+		/// to the closest N POPs, based on our current best approximated ping to that POP.
+		k_ESteamNetworkingConfig_SDRClient_LimitPingProbesToNearestN = 60,
 
 	//
 	// Log levels for debugging information of various subsystems.
@@ -2723,8 +3400,24 @@ namespace CSM.Helpers.Steamworks {
 		k_ESteamNetworkingConfig_LogLevel_P2PRendezvous = 17, // [connection int32] P2P rendezvous messages
 		k_ESteamNetworkingConfig_LogLevel_SDRRelayPings = 18, // [global int32] Ping relays
 
+	//
+	// Experimental values.  These are subject to be deleted or change at any time,
+	// do not set them, except as a result of an explicit and advanced user opt-in,
+	// and do not write anything that depends on them existing, or have any particular
+	// behaviour.
+	//
+		// [global int32] ECN value to send in every packet.
+		// -1 = The default, and means "auto".  We will set ECN=1, if it appears that the local internet connection appears to understand it and there may be some benefit.
+		// 0..2 = use that value.
+		k_ESteamNetworkingConfig_ECN = 999,
 
-		// Deleted, do not use
+		// [global int32] If true, send and request different TOS values in probes to relays
+		// to try to deduce if there is any bleaching or mutating of the TOS field in either direction
+		k_ESteamNetworkingConfig_SDRClient_EnableTOSProbes = 998,
+
+	//
+	// Deleted, do not use
+	//
 		k_ESteamNetworkingConfig_DELETED_EnumerateDevVars = 35,
 
 		k_ESteamNetworkingConfigValue__Force32Bit = 0x7fffffff

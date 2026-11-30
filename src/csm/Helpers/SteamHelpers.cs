@@ -38,7 +38,7 @@ namespace CSM.Helpers
                 IntPtr client = SteamClient();
                 if (client == IntPtr.Zero) return false;
 
-                Instance._friendsPtr = SteamAPI_ISteamClient_GetISteamFriends(client, hSteamUser, hSteamPipe, "SteamFriends015");
+                Instance._friendsPtr = SteamAPI_ISteamClient_GetISteamFriends(client, hSteamUser, hSteamPipe, "SteamFriends018");
                 if (Instance._friendsPtr == IntPtr.Zero) return false;
 
                 Instance._gameRichPresenceJoinRequested = Callback<GameRichPresenceJoinRequested_t>.Create(OnGameRichPresenceJoinRequested);
@@ -54,11 +54,14 @@ namespace CSM.Helpers
 
                 // Detect when Cities shuts down the steam API so we don't act on freed memory
                 PlatformService.eventPlatformServiceShutdown += Instance.Shutdown;
+                
+                Instance.SetRichPresence("status", "Testing CSM Steam integration");
 
                 return true;
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                Log.Error("Failed detecting Steam", e);
                 return false;
             }
         }
@@ -226,18 +229,27 @@ namespace CSM.Helpers
         {
             try
             {
-                return SteamAPI_Init_64();
+                return SteamAPI_Init_64(out string _) == ESteamAPIInitResult.k_ESteamAPIInitResult_OK;
             }
             catch (DllNotFoundException)
             {
+                Log.Info("32bit Steam API found");
                 _use64Bit = false;
-                return SteamAPI_Init_32();
+                return SteamAPI_Init_32(out string _) == ESteamAPIInitResult.k_ESteamAPIInitResult_OK;
             }
         }
+
         private static bool SteamAPI_ISteamFriends_SetRichPresence(IntPtr instancePtr, string pchKey, string pchValue)
         {
-            return _use64Bit ? SteamAPI_ISteamFriends_SetRichPresence_64(instancePtr, pchKey, pchValue) : SteamAPI_ISteamFriends_SetRichPresence_32(instancePtr, pchKey, pchValue);
+            using (var pchKey2 = new InteropHelp.UTF8StringHandle(pchKey))
+            using (var pchValue2 = new InteropHelp.UTF8StringHandle(pchValue))
+            {
+                return _use64Bit
+                    ? SteamAPI_ISteamFriends_SetRichPresence_64(instancePtr, pchKey2, pchValue2)
+                    : SteamAPI_ISteamFriends_SetRichPresence_32(instancePtr, pchKey2, pchValue2);
+            }
         }
+
         private static void SteamAPI_ISteamFriends_ClearRichPresence(IntPtr instancePtr)
         {
             if (_use64Bit) SteamAPI_ISteamFriends_ClearRichPresence_64(instancePtr);
@@ -293,11 +305,13 @@ namespace CSM.Helpers
                 SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage_32(instancePtr, url, mode);
         }
 
-        [DllImport("steam_api", EntryPoint = "SteamAPI_Init", CallingConvention = CallingConvention.Cdecl)]
-        private static extern bool SteamAPI_Init_32();
+
+        [DllImport("steam_api", EntryPoint = "SteamAPI_InitFlat", CallingConvention = CallingConvention.Cdecl)]
+        private static extern ESteamAPIInitResult SteamAPI_Init_32([MarshalAs(UnmanagedType.LPStr)] out string errMsg);
 
         [DllImport("steam_api", EntryPoint = "SteamAPI_ISteamFriends_SetRichPresence", CallingConvention = CallingConvention.Cdecl)]
-        private static extern bool SteamAPI_ISteamFriends_SetRichPresence_32(IntPtr instancePtr, [MarshalAs(UnmanagedType.LPStr)] string pchKey, [MarshalAs(UnmanagedType.LPStr)] string pchValue);
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool SteamAPI_ISteamFriends_SetRichPresence_32(IntPtr instancePtr, InteropHelp.UTF8StringHandle pchKey, InteropHelp.UTF8StringHandle pchValue);
 
         [DllImport("steam_api", EntryPoint = "SteamAPI_ISteamFriends_ClearRichPresence", CallingConvention = CallingConvention.Cdecl)]
         private static extern bool SteamAPI_ISteamFriends_ClearRichPresence_32(IntPtr instancePtr);
@@ -331,11 +345,12 @@ namespace CSM.Helpers
         [DllImport("steam_api", EntryPoint = "SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage", CallingConvention = CallingConvention.Cdecl)]
         private static extern void SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage_32(IntPtr instancePtr, [MarshalAs(UnmanagedType.LPStr)] string url, EActivateGameOverlayToWebPageMode mode);
 
-        [DllImport("steam_api64", EntryPoint = "SteamAPI_Init", CallingConvention = CallingConvention.Cdecl)]
-        private static extern bool SteamAPI_Init_64();
+        [DllImport("steam_api64", EntryPoint = "SteamAPI_InitFlat", CallingConvention = CallingConvention.Cdecl)]
+        private static extern ESteamAPIInitResult SteamAPI_Init_64([MarshalAs(UnmanagedType.LPStr)] out string errMsg);
 
         [DllImport("steam_api64", EntryPoint = "SteamAPI_ISteamFriends_SetRichPresence", CallingConvention = CallingConvention.Cdecl)]
-        private static extern bool SteamAPI_ISteamFriends_SetRichPresence_64(IntPtr instancePtr, [MarshalAs(UnmanagedType.LPStr)] string pchKey, [MarshalAs(UnmanagedType.LPStr)] string pchValue);
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool SteamAPI_ISteamFriends_SetRichPresence_64(IntPtr instancePtr, InteropHelp.UTF8StringHandle pchKey, InteropHelp.UTF8StringHandle pchValue);
 
         [DllImport("steam_api64", EntryPoint = "SteamAPI_ISteamFriends_ClearRichPresence", CallingConvention = CallingConvention.Cdecl)]
         private static extern bool SteamAPI_ISteamFriends_ClearRichPresence_64(IntPtr instancePtr);
