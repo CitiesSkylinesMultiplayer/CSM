@@ -114,6 +114,8 @@ namespace CSM.Helpers
                 case SteamHelper.DLC.ModderPack27:
                 case SteamHelper.DLC.ModderPack28:
                 case SteamHelper.DLC.ModderPack29:
+                case SteamHelper.DLC.ModderPack30:
+                case SteamHelper.DLC.ModderPack31:
                 case SteamHelper.DLC.OrientalBuildings:
                     return ModSupportType.Supported;
                 default:
