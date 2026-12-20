@@ -54,14 +54,12 @@ namespace CSM.Helpers
 
                 // Detect when Cities shuts down the steam API so we don't act on freed memory
                 PlatformService.eventPlatformServiceShutdown += Instance.Shutdown;
-                
-                Instance.SetRichPresence("status", "Testing CSM Steam integration");
 
                 return true;
             }
             catch (Exception e)
             {
-                Log.Error("Failed detecting Steam", e);
+                Log.Warn("Failed detecting Steam", e);
                 return false;
             }
         }
@@ -233,7 +231,6 @@ namespace CSM.Helpers
             }
             catch (DllNotFoundException)
             {
-                Log.Info("32bit Steam API found");
                 _use64Bit = false;
                 return SteamAPI_Init_32(out string _) == ESteamAPIInitResult.k_ESteamAPIInitResult_OK;
             }
