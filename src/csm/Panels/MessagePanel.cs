@@ -184,19 +184,10 @@ namespace CSM.Panels
             Version version = Assembly.GetAssembly(typeof(CSM)).GetName().Version;
 
             string message = $"Version {version.Major}.{version.Minor}\n" +
-                             "Last Update: November 15th, 2025\n\n" +
-                             "- Features:\n" +
-                             "  - Support Industries DLC\n" +
-                             "    - Sync initial variation of industry buildings\n" +
-                             "    - Sync changing the variation of industry buildings\n" +
-                             "  - Support Concerts DLC\n" +
-                             "    - Sync changing the ticket price\n" +
-                             "    - Sync chance of concert being a success\n" +
-                             "    - Improve setting the security budget\n" +
-                             "  - Display info about TM:PE support addon\n\n" +
-                             "- Fixes:\n" +
-                             "  - Campus DLC: Sync changing color of varsity sports\n" +
-                             "  - Improve mod equality check when joining";
+                             "Last Update: December 21st, 2026\n\n" +
+                             "- Add Discoverable CSM Servers (Public Server List)\n" +
+                             "- Fix connection issues with Cities: Skylines 1.21.2\n" +
+                             "- Add configurable connection timeout setting\n\n";
             SetMessage(message);
 
             Show(true);
